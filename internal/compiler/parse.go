@@ -41,22 +41,23 @@ func (c *Compiler) parseQuery(stmt ast.Node, src string, o opts.Parser) (*Query,
 		return nil, errors.New("missing semicolon at end of file")
 	}
 
-	name, cmd, err := metadata.ParseQueryNameAndType(rawSQL, metadata.CommentSyntax(c.parser.CommentSyntax()))
+	queryMeta, err := metadata.ParseQueryNameAndTypeEx(rawSQL, metadata.CommentSyntax(c.parser.CommentSyntax()))
 	if err != nil {
 		return nil, err
 	}
 
-	if name == "" {
+	if queryMeta.Name == "" {
 		return nil, nil
 	}
 
-	if err := validate.Cmd(raw.Stmt, name, cmd); err != nil {
+	if err := validate.Cmd(raw.Stmt, queryMeta.Name, queryMeta.Type); err != nil {
 		return nil, err
 	}
 
 	md := metadata.Metadata{
-		Name: name,
-		Cmd:  cmd,
+		Name:     queryMeta.Name,
+		Cmd:      queryMeta.Type,
+		TypeName: queryMeta.TypeName,
 	}
 
 	// TODO eventually can use this for name and type/cmd parsing too

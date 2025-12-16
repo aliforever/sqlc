@@ -816,6 +816,7 @@ type Query struct {
 	Comments        []string     `protobuf:"bytes,6,rep,name=comments,proto3" json:"comments,omitempty"`
 	Filename        string       `protobuf:"bytes,7,opt,name=filename,proto3" json:"filename,omitempty"`
 	InsertIntoTable *Identifier  `protobuf:"bytes,8,opt,name=insert_into_table,proto3" json:"insert_into_table,omitempty"`
+	TypeName        string       `protobuf:"bytes,9,opt,name=type_name,proto3" json:"type_name,omitempty"`
 }
 
 func (x *Query) Reset() {
@@ -904,6 +905,13 @@ func (x *Query) GetInsertIntoTable() *Identifier {
 		return x.InsertIntoTable
 	}
 	return nil
+}
+
+func (x *Query) GetTypeName() string {
+	if x != nil {
+		return x.TypeName
+	}
+	return ""
 }
 
 type Parameter struct {

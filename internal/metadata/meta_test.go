@@ -18,6 +18,8 @@ func TestParseQueryNameAndType(t *testing.T) {
 		`--name: CreateFoo :two`,
 		"-- name:CreateFoo",
 		`--name:CreateFoo :two`,
+		`-- name: CreateFoo :one :type`,
+		`-- name: CreateFoo :one :type 9Invalid`,
 	} {
 		if _, _, err := ParseQueryNameAndType(query, CommentSyntax{Dash: true}); err == nil {
 			t.Errorf("expected invalid metadata: %q", query)
@@ -51,6 +53,70 @@ func TestParseQueryNameAndType(t *testing.T) {
 		}
 	}
 
+}
+
+func TestParseQueryNameAndTypeWithTypeName(t *testing.T) {
+	tests := []struct {
+		query    string
+		cs       CommentSyntax
+		name     string
+		cmd      string
+		typeName string
+	}{
+		{
+			query:    `-- name: GetByFooValue :many :type FooBarRow`,
+			cs:       CommentSyntax{Dash: true},
+			name:     "GetByFooValue",
+			cmd:      CmdMany,
+			typeName: "FooBarRow",
+		},
+		{
+			query:    `-- name: GetByBarValue :many :type FooBarRow`,
+			cs:       CommentSyntax{Dash: true},
+			name:     "GetByBarValue",
+			cmd:      CmdMany,
+			typeName: "FooBarRow",
+		},
+		{
+			query:    `# name: CreateFoo :one :type CustomRow`,
+			cs:       CommentSyntax{Hash: true},
+			name:     "CreateFoo",
+			cmd:      CmdOne,
+			typeName: "CustomRow",
+		},
+		{
+			query:    `/* name: CreateFoo :one :type CustomRow */`,
+			cs:       CommentSyntax{SlashStar: true},
+			name:     "CreateFoo",
+			cmd:      CmdOne,
+			typeName: "CustomRow",
+		},
+		{
+			query:    `-- name: CreateFoo :one`,
+			cs:       CommentSyntax{Dash: true},
+			name:     "CreateFoo",
+			cmd:      CmdOne,
+			typeName: "",
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.query, func(t *testing.T) {
+			result, err := ParseQueryNameAndTypeEx(tc.query, tc.cs)
+			if err != nil {
+				t.Fatalf("unexpected error: %v", err)
+			}
+			if result.Name != tc.name {
+				t.Errorf("expected name %q, got %q", tc.name, result.Name)
+			}
+			if result.Type != tc.cmd {
+				t.Errorf("expected type %q, got %q", tc.cmd, result.Type)
+			}
+			if result.TypeName != tc.typeName {
+				t.Errorf("expected typeName %q, got %q", tc.typeName, result.TypeName)
+			}
+		})
+	}
 }
 
 func TestParseQueryParams(t *testing.T) {

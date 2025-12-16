@@ -185,6 +185,8 @@ func argName(name string) string {
 
 func buildQueries(req *plugin.GenerateRequest, options *opts.Options, structs []Struct) ([]Query, error) {
 	qs := make([]Query, 0, len(req.Queries))
+	// Track custom type names to avoid emitting duplicate structs
+	customTypes := make(map[string]*Struct)
 	for _, query := range req.Queries {
 		if query.Name == "" {
 			continue
@@ -301,20 +303,36 @@ func buildQueries(req *plugin.GenerateRequest, options *opts.Options, structs []
 			}
 
 			if gs == nil {
-				var columns []goColumn
-				for i, c := range query.Columns {
-					columns = append(columns, goColumn{
-						id:     i,
-						Column: c,
-						embed:  newGoEmbed(c.EmbedTable, structs, req.Catalog.DefaultSchema),
-					})
+				// Use custom type name if provided via :type annotation, otherwise default to MethodName+"Row"
+				structName := gq.MethodName + "Row"
+				if query.TypeName != "" {
+					structName = query.TypeName
+					// Check if we already created a struct with this custom type name
+					if existing, ok := customTypes[structName]; ok {
+						gs = existing
+					}
 				}
-				var err error
-				gs, err = columnsToStruct(req, options, gq.MethodName+"Row", columns, true)
-				if err != nil {
-					return nil, err
+
+				if gs == nil {
+					var columns []goColumn
+					for i, c := range query.Columns {
+						columns = append(columns, goColumn{
+							id:     i,
+							Column: c,
+							embed:  newGoEmbed(c.EmbedTable, structs, req.Catalog.DefaultSchema),
+						})
+					}
+					var err error
+					gs, err = columnsToStruct(req, options, structName, columns, true)
+					if err != nil {
+						return nil, err
+					}
+					emit = true
+					// Track custom type structs for reuse
+					if query.TypeName != "" {
+						customTypes[structName] = gs
+					}
 				}
-				emit = true
 			}
 			gq.Ret = QueryValue{
 				Emit:        emit,

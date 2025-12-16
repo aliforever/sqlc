@@ -15,6 +15,7 @@ type CommentSyntax source.CommentSyntax
 type Metadata struct {
 	Name     string
 	Cmd      string
+	TypeName string
 	Comments []string
 	Params   map[string]string
 	Flags    map[string]bool
@@ -58,7 +59,21 @@ func validateQueryName(name string) error {
 	return nil
 }
 
+type QueryNameTypeResult struct {
+	Name     string
+	Type     string
+	TypeName string
+}
+
 func ParseQueryNameAndType(t string, commentStyle CommentSyntax) (string, string, error) {
+	result, err := ParseQueryNameAndTypeEx(t, commentStyle)
+	if err != nil {
+		return "", "", err
+	}
+	return result.Name, result.Type, nil
+}
+
+func ParseQueryNameAndTypeEx(t string, commentStyle CommentSyntax) (QueryNameTypeResult, error) {
 	for _, line := range strings.Split(t, "\n") {
 		var prefix string
 		if strings.HasPrefix(line, "--") {
@@ -90,7 +105,7 @@ func ParseQueryNameAndType(t string, commentStyle CommentSyntax) (string, string
 			continue
 		}
 		if !strings.HasPrefix(rest, " name: ") {
-			return "", "", fmt.Errorf("invalid metadata: %s", line)
+			return QueryNameTypeResult{}, fmt.Errorf("invalid metadata: %s", line)
 		}
 
 		part := strings.Split(strings.TrimSpace(line), " ")
@@ -98,24 +113,41 @@ func ParseQueryNameAndType(t string, commentStyle CommentSyntax) (string, string
 			part = part[:len(part)-1] // removes the trailing "*/" element
 		}
 		if len(part) == 3 {
-			return "", "", fmt.Errorf("missing query type [':one', ':many', ':exec', ':execrows', ':execlastid', ':execresult', ':copyfrom', 'batchexec', 'batchmany', 'batchone']: %s", line)
+			return QueryNameTypeResult{}, fmt.Errorf("missing query type [':one', ':many', ':exec', ':execrows', ':execlastid', ':execresult', ':copyfrom', 'batchexec', 'batchmany', 'batchone']: %s", line)
 		}
-		if len(part) != 4 {
-			return "", "", fmt.Errorf("invalid query comment: %s", line)
+		if len(part) < 4 {
+			return QueryNameTypeResult{}, fmt.Errorf("invalid query comment: %s", line)
 		}
 		queryName := part[2]
 		queryType := strings.TrimSpace(part[3])
 		switch queryType {
 		case CmdOne, CmdMany, CmdExec, CmdExecResult, CmdExecRows, CmdExecLastId, CmdCopyFrom, CmdBatchExec, CmdBatchMany, CmdBatchOne:
 		default:
-			return "", "", fmt.Errorf("invalid query type: %s", queryType)
+			return QueryNameTypeResult{}, fmt.Errorf("invalid query type: %s", queryType)
 		}
 		if err := validateQueryName(queryName); err != nil {
-			return "", "", err
+			return QueryNameTypeResult{}, err
 		}
-		return queryName, queryType, nil
+
+		var typeName string
+		if len(part) >= 5 {
+			// Check for :type annotation
+			if part[4] == ":type" {
+				if len(part) < 6 {
+					return QueryNameTypeResult{}, fmt.Errorf("missing type name after :type annotation: %s", line)
+				}
+				typeName = part[5]
+				if err := validateQueryName(typeName); err != nil {
+					return QueryNameTypeResult{}, fmt.Errorf("invalid type name %q: %w", typeName, err)
+				}
+			} else {
+				return QueryNameTypeResult{}, fmt.Errorf("invalid query comment: %s", line)
+			}
+		}
+
+		return QueryNameTypeResult{Name: queryName, Type: queryType, TypeName: typeName}, nil
 	}
-	return "", "", nil
+	return QueryNameTypeResult{}, nil
 }
 
 // ParseCommentFlags processes the comments provided with queries to determine the metadata params, flags and rules to skip.
