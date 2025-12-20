@@ -14,10 +14,10 @@ import (
 	"github.com/google/go-cmp/cmp"
 	"github.com/google/go-cmp/cmp/cmpopts"
 
-	"github.com/sqlc-dev/sqlc/internal/cmd"
-	"github.com/sqlc-dev/sqlc/internal/config"
-	"github.com/sqlc-dev/sqlc/internal/opts"
-	"github.com/sqlc-dev/sqlc/internal/sqltest/docker"
+	"github.com/aliforever/sqlc/internal/cmd"
+	"github.com/aliforever/sqlc/internal/config"
+	"github.com/aliforever/sqlc/internal/opts"
+	"github.com/aliforever/sqlc/internal/sqltest/docker"
 )
 
 func lineEndings() cmp.Option {

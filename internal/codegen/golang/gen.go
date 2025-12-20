@@ -10,10 +10,10 @@ import (
 	"strings"
 	"text/template"
 
-	"github.com/sqlc-dev/sqlc/internal/codegen/golang/opts"
-	"github.com/sqlc-dev/sqlc/internal/codegen/sdk"
-	"github.com/sqlc-dev/sqlc/internal/metadata"
-	"github.com/sqlc-dev/sqlc/internal/plugin"
+	"github.com/aliforever/sqlc/internal/codegen/golang/opts"
+	"github.com/aliforever/sqlc/internal/codegen/sdk"
+	"github.com/aliforever/sqlc/internal/metadata"
+	"github.com/aliforever/sqlc/internal/plugin"
 )
 
 type tmplCtx struct {

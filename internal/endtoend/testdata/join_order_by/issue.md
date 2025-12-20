@@ -1,1 +1,1 @@
-https://github.com/sqlc-dev/sqlc/issues/2538
+https://github.com/aliforever/sqlc/issues/2538

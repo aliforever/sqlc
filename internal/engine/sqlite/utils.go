@@ -1,8 +1,8 @@
 package sqlite
 
 import (
-	"github.com/sqlc-dev/sqlc/internal/engine/sqlite/parser"
-	"github.com/sqlc-dev/sqlc/internal/sql/ast"
+	"github.com/aliforever/sqlc/internal/engine/sqlite/parser"
+	"github.com/aliforever/sqlc/internal/sql/ast"
 )
 
 type tableNamer interface {

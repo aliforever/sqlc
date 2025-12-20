@@ -3,8 +3,8 @@ package multierr
 import (
 	"fmt"
 
-	"github.com/sqlc-dev/sqlc/internal/source"
-	"github.com/sqlc-dev/sqlc/internal/sql/sqlerr"
+	"github.com/aliforever/sqlc/internal/source"
+	"github.com/aliforever/sqlc/internal/sql/sqlerr"
 )
 
 type FileError struct {

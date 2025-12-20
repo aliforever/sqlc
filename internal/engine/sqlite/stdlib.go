@@ -1,8 +1,8 @@
 package sqlite
 
 import (
-	"github.com/sqlc-dev/sqlc/internal/sql/ast"
-	"github.com/sqlc-dev/sqlc/internal/sql/catalog"
+	"github.com/aliforever/sqlc/internal/sql/ast"
+	"github.com/aliforever/sqlc/internal/sql/catalog"
 )
 
 // sqlite functions from:

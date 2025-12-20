@@ -11,14 +11,14 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	core "github.com/sqlc-dev/sqlc/internal/analysis"
-	"github.com/sqlc-dev/sqlc/internal/config"
-	"github.com/sqlc-dev/sqlc/internal/dbmanager"
-	"github.com/sqlc-dev/sqlc/internal/opts"
-	"github.com/sqlc-dev/sqlc/internal/shfmt"
-	"github.com/sqlc-dev/sqlc/internal/sql/ast"
-	"github.com/sqlc-dev/sqlc/internal/sql/named"
-	"github.com/sqlc-dev/sqlc/internal/sql/sqlerr"
+	core "github.com/aliforever/sqlc/internal/analysis"
+	"github.com/aliforever/sqlc/internal/config"
+	"github.com/aliforever/sqlc/internal/dbmanager"
+	"github.com/aliforever/sqlc/internal/opts"
+	"github.com/aliforever/sqlc/internal/shfmt"
+	"github.com/aliforever/sqlc/internal/sql/ast"
+	"github.com/aliforever/sqlc/internal/sql/named"
+	"github.com/aliforever/sqlc/internal/sql/sqlerr"
 )
 
 type Analyzer struct {

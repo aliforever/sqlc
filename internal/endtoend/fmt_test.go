@@ -8,9 +8,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sqlc-dev/sqlc/internal/debug"
-	"github.com/sqlc-dev/sqlc/internal/engine/postgresql"
-	"github.com/sqlc-dev/sqlc/internal/sql/ast"
+	"github.com/aliforever/sqlc/internal/debug"
+	"github.com/aliforever/sqlc/internal/engine/postgresql"
+	"github.com/aliforever/sqlc/internal/sql/ast"
 )
 
 func TestFormat(t *testing.T) {

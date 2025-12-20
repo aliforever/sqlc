@@ -12,13 +12,13 @@ import (
 	"github.com/spf13/cobra"
 	"google.golang.org/protobuf/proto"
 
-	"github.com/sqlc-dev/sqlc/internal/config"
-	"github.com/sqlc-dev/sqlc/internal/dbmanager"
-	"github.com/sqlc-dev/sqlc/internal/migrations"
-	"github.com/sqlc-dev/sqlc/internal/plugin"
-	"github.com/sqlc-dev/sqlc/internal/quickdb"
-	pb "github.com/sqlc-dev/sqlc/internal/quickdb/v1"
-	"github.com/sqlc-dev/sqlc/internal/sql/sqlpath"
+	"github.com/aliforever/sqlc/internal/config"
+	"github.com/aliforever/sqlc/internal/dbmanager"
+	"github.com/aliforever/sqlc/internal/migrations"
+	"github.com/aliforever/sqlc/internal/plugin"
+	"github.com/aliforever/sqlc/internal/quickdb"
+	pb "github.com/aliforever/sqlc/internal/quickdb/v1"
+	"github.com/aliforever/sqlc/internal/sql/sqlpath"
 )
 
 func init() {
